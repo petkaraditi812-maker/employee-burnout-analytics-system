@@ -1,310 +1,627 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import plotly.express as px
 import matplotlib.pyplot as plt
 import seaborn as sns
+from streamlit_option_menu import option_menu
 
-# -----------------------------------
+# ===================================
+# PAGE CONFIG
+# ===================================
+
+st.set_page_config(
+    page_title="Employee Burnout Analytics",
+    page_icon="📊",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+# ===================================
+# CUSTOM CSS
+# ===================================
+
+st.markdown("""
+<style>
+
+.main {
+    background-color: #F3F4F6;
+}
+
+h1, h2, h3 {
+    font-family: sans-serif;
+}
+
+[data-testid="stSidebar"] {
+    background-color: #111827;
+}
+
+[data-testid="stSidebar"] * {
+    color: white;
+}
+
+.block-container {
+    padding-top: 2rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+# ===================================
 # LOAD DATASET
-# -----------------------------------
+# ===================================
 
-df = pd.read_csv("dataset/cleaned_employee_burnout.csv")
+df = pd.read_csv(
+    "dataset/cleaned_employee_burnout.csv"
+)
 
-# -----------------------------------
+# ===================================
 # LOAD MODEL
-# -----------------------------------
+# ===================================
 
-model = joblib.load("models/burnout_model.pkl")
-
-# -----------------------------------
-# PAGE TITLE
-# -----------------------------------
-
-st.title("AI-Powered Employee Burnout Analytics System")
-
-st.write("HR Analytics & Burnout Prediction Dashboard")
+model = joblib.load(
+    "models/burnout_model.pkl"
+)
 
 # ===================================
 # SIDEBAR
 # ===================================
 
-st.sidebar.header("Employee Input")
+with st.sidebar:
 
-resource_allocation = st.sidebar.slider(
-    "Resource Allocation",
-    1,
-    10,
-    5
-)
+    st.markdown("""
+    <h2 style='text-align:center;'>
+    HR Analytics
+    </h2>
+    """, unsafe_allow_html=True)
 
-mental_fatigue = st.sidebar.slider(
-    "Mental Fatigue Score",
-    0.0,
-    10.0,
-    5.0
-)
+    selected = option_menu(
+        "",
+        [
+            "Dashboard",
+            "Prediction",
+            "Analytics",
+            "Reports"
+        ],
+        icons=[
+            "house",
+            "activity",
+            "bar-chart",
+            "file-earmark"
+        ],
+        menu_icon="cast",
+        default_index=0
+    )
 
-designation = st.sidebar.slider(
-    "Designation Level",
-    0,
-    5,
-    2
-)
+    st.markdown("---")
 
-# ===================================
-# PREDICTION SECTION
-# ===================================
+    st.subheader("Employee Input")
 
-st.subheader("Burnout Prediction")
+    resource_allocation = st.slider(
+        "Resource Allocation",
+        1,
+        10,
+        5
+    )
 
-if st.button("Predict Burnout Risk"):
+    mental_fatigue = st.slider(
+        "Mental Fatigue Score",
+        0.0,
+        10.0,
+        5.0
+    )
 
-    input_data = [[
-        resource_allocation,
-        mental_fatigue,
-        designation
-    ]]
-
-    prediction = model.predict(input_data)
-
-    burnout_score = round(prediction[0], 2)
-
-    st.subheader(f"Predicted Burn Rate: {burnout_score}")
-
-    if burnout_score < 0.3:
-        st.success("Low Burnout Risk")
-
-    elif burnout_score < 0.6:
-        st.warning("Medium Burnout Risk")
-
-    else:
-        st.error("High Burnout Risk")
-
-# ===================================
-# DATASET PREVIEW
-# ===================================
-
-st.subheader("Employee Dataset Preview")
-
-st.dataframe(df.head())
+    designation = st.slider(
+        "Designation Level",
+        0,
+        5,
+        2
+    )
 
 # ===================================
-# BURN RATE DISTRIBUTION
+# DASHBOARD PAGE
 # ===================================
 
-st.subheader("Burn Rate Distribution")
+if selected == "Dashboard":
 
-fig1, ax1 = plt.subplots(figsize=(8,5))
+    # -----------------------------------
+    # HEADER
+    # -----------------------------------
 
-sns.histplot(df["Burn Rate"], bins=20, ax=ax1)
+    st.markdown("""
+    <h1 style='text-align:center; color:#111827;'>
+    AI-Powered Employee Burnout Analytics
+    </h1>
+    """, unsafe_allow_html=True)
 
-st.pyplot(fig1)
+    st.markdown("""
+    <p style='text-align:center;
+              font-size:20px;
+              color:gray;'>
+    Enterprise HR Intelligence &
+    Workforce Wellness Dashboard
+    </p>
+    """, unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    # -----------------------------------
+    # KPI METRICS
+    # -----------------------------------
+
+    total_employees = len(df)
+
+    avg_burn_rate = round(
+        df["Burn Rate"].mean(),
+        2
+    )
+
+    avg_fatigue = round(
+        df["Mental Fatigue Score"].mean(),
+        2
+    )
+
+    high_risk = len(
+        df[df["Burn Rate"] > 0.6]
+    )
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    # -----------------------------------
+    # Card 1
+    # -----------------------------------
+
+    with col1:
+
+        st.markdown(f"""
+        <div style="
+        background:linear-gradient(
+        135deg,#2563EB,#1D4ED8);
+        padding:25px;
+        border-radius:18px;
+        color:white;
+        text-align:center;
+        ">
+
+        <h3>Total Employees</h3>
+        <h1>{total_employees}</h1>
+
+        </div>
+        """, unsafe_allow_html=True)
+
+    # -----------------------------------
+    # Card 2
+    # -----------------------------------
+
+    with col2:
+
+        st.markdown(f"""
+        <div style="
+        background:linear-gradient(
+        135deg,#14B8A6,#0F766E);
+        padding:25px;
+        border-radius:18px;
+        color:white;
+        text-align:center;
+        ">
+
+        <h3>Average Burn Rate</h3>
+        <h1>{avg_burn_rate}</h1>
+
+        </div>
+        """, unsafe_allow_html=True)
+
+    # -----------------------------------
+    # Card 3
+    # -----------------------------------
+
+    with col3:
+
+        st.markdown(f"""
+        <div style="
+        background:linear-gradient(
+        135deg,#EF4444,#B91C1C);
+        padding:25px;
+        border-radius:18px;
+        color:white;
+        text-align:center;
+        ">
+
+        <h3>High Risk Employees</h3>
+        <h1>{high_risk}</h1>
+
+        </div>
+        """, unsafe_allow_html=True)
+
+    # -----------------------------------
+    # Card 4
+    # -----------------------------------
+
+    with col4:
+
+        st.markdown(f"""
+        <div style="
+        background:linear-gradient(
+        135deg,#F59E0B,#D97706);
+        padding:25px;
+        border-radius:18px;
+        color:white;
+        text-align:center;
+        ">
+
+        <h3>Avg Fatigue Score</h3>
+        <h1>{avg_fatigue}</h1>
+
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    # ===================================
+    # CHARTS
+    # ===================================
+
+    col5, col6 = st.columns(2)
+
+    # -----------------------------------
+    # Histogram
+    # -----------------------------------
+
+    with col5:
+
+        fig1 = px.histogram(
+            df,
+            x="Burn Rate",
+            nbins=30,
+            title="Burn Rate Distribution",
+            color_discrete_sequence=["#2563EB"]
+        )
+
+        fig1.update_layout(
+            height=550,
+            template="plotly_white"
+        )
+
+        st.plotly_chart(
+            fig1,
+            use_container_width=True
+        )
+
+    # -----------------------------------
+    # Pie Chart
+    # -----------------------------------
+
+    with col6:
+
+        fig2 = px.pie(
+            df,
+            names="Company Type",
+            title="Company Type Distribution",
+            hole=0.5
+        )
+
+        fig2.update_layout(
+            height=550,
+            template="plotly_white"
+        )
+
+        st.plotly_chart(
+            fig2,
+            use_container_width=True
+        )
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    # ===================================
+    # AI INSIGHTS
+    # ===================================
+
+    st.subheader("AI Workforce Insights")
+
+    col7, col8, col9 = st.columns(3)
+
+    with col7:
+
+        st.info("""
+        ### Productivity Insight
+
+        Employees with high fatigue
+        scores show reduced
+        productivity trends.
+        """)
+
+    with col8:
+
+        st.warning("""
+        ### Burnout Alert
+
+        Several employees are
+        approaching critical
+        burnout thresholds.
+        """)
+
+    with col9:
+
+        st.success("""
+        ### HR Recommendation
+
+        Introduce wellness
+        initiatives and flexible
+        work policies.
+        """)
 
 # ===================================
-# MENTAL FATIGUE VS BURN RATE
+# PREDICTION PAGE
 # ===================================
 
-st.subheader("Mental Fatigue vs Burn Rate")
+elif selected == "Prediction":
 
-fig2, ax2 = plt.subplots(figsize=(8,5))
+    st.title("Burnout Prediction System")
 
-sns.scatterplot(
-    x="Mental Fatigue Score",
-    y="Burn Rate",
-    data=df,
-    ax=ax2
-)
+    st.subheader(
+        "Predict Employee Burnout Risk"
+    )
 
-st.pyplot(fig2)
+    if st.button("Predict Burnout Risk"):
+
+        input_data = [[
+            resource_allocation,
+            mental_fatigue,
+            designation
+        ]]
+
+        prediction = model.predict(
+            input_data
+        )
+
+        burnout_score = round(
+            prediction[0],
+            2
+        )
+
+        st.subheader(
+            f"Predicted Burn Rate: {burnout_score}"
+        )
+
+        if burnout_score < 0.3:
+
+            st.success(
+                "Low Burnout Risk"
+            )
+
+        elif burnout_score < 0.6:
+
+            st.warning(
+                "Medium Burnout Risk"
+            )
+
+        else:
+
+            st.error(
+                "High Burnout Risk"
+            )
 
 # ===================================
-# COMPANY TYPE ANALYSIS
+# ANALYTICS PAGE
 # ===================================
 
-st.subheader("Company Type Burnout Analysis")
+elif selected == "Analytics":
 
-fig3, ax3 = plt.subplots(figsize=(6,5))
+    st.title("Employee Analytics Dashboard")
 
-sns.barplot(
+    col1, col2 = st.columns(2)
+
+    # -----------------------------------
+    # Scatter Plot
+    # -----------------------------------
+
+    with col1:
+
+        fig3 = px.scatter(
+            df,
+            x="Mental Fatigue Score",
+            y="Burn Rate",
+            color="Burn Rate",
+            title="Mental Fatigue vs Burn Rate"
+        )
+
+        fig3.update_layout(
+            height=550,
+            template="plotly_white"
+        )
+
+        st.plotly_chart(
+            fig3,
+            use_container_width=True
+        )
+
+    # -----------------------------------
+    # Bar Chart
+    # -----------------------------------
+
+    with col2:
+
+        fig4 = px.bar(
+    df,
     x="Company Type",
     y="Burn Rate",
-    data=df,
-    ax=ax3
+    color="Company Type",
+    title="Company Burnout Analysis",
+    text_auto=True
 )
 
-st.pyplot(fig3)
-
-# ===================================
-# BULK CSV PREDICTION
-# ===================================
-
-st.subheader("Bulk Employee Burnout Prediction")
-
-uploaded_file = st.file_uploader(
-    "Upload Employee CSV File",
-    type=["csv"]
-)
-
-if uploaded_file is not None:
-
-    upload_df = pd.read_csv(uploaded_file)
-
-    st.write("Uploaded Dataset Preview")
-
-    st.dataframe(upload_df.head())
-
-    # -----------------------------------
-    # REQUIRED COLUMNS
-    # -----------------------------------
-
-    required_columns = [
-        "Resource Allocation",
-        "Mental Fatigue Score",
-        "Designation"
-    ]
-
-    # Check columns
-    if all(col in upload_df.columns for col in required_columns):
-
-        # Prediction
-        predictions = model.predict(
-            upload_df[required_columns]
+      
+        fig4.update_layout(
+            height=550,
+            template="plotly_white"
         )
 
-        # Add prediction column
-        upload_df["Predicted Burn Rate"] = predictions
-
-        # Risk category
-        def classify_risk(value):
-
-            if value < 0.3:
-                return "Low Risk"
-
-            elif value < 0.6:
-                return "Medium Risk"
-
-            else:
-                return "High Risk"
-
-        upload_df["Risk Level"] = upload_df[
-            "Predicted Burn Rate"
-        ].apply(classify_risk)
-
-        # Display results
-        st.subheader("Prediction Results")
-
-        st.dataframe(upload_df)
-
-        # Download button
-        csv = upload_df.to_csv(index=False)
-
-        st.download_button(
-            label="Download Prediction Results",
-            data=csv,
-            file_name="burnout_predictions.csv",
-            mime="text/csv"
+        st.plotly_chart(
+            fig4,
+            use_container_width=True
         )
 
-    else:
+    st.markdown("<br>", unsafe_allow_html=True)
 
-        st.error(
-            "CSV must contain: Resource Allocation, Mental Fatigue Score, Designation"
+    # ===================================
+    # HEATMAP
+    # ===================================
+
+    st.subheader("Correlation Heatmap")
+
+    numeric_df = df.select_dtypes(
+        include=["float64", "int64"]
+    )
+
+    fig5, ax5 = plt.subplots(
+        figsize=(4,2)
+    )
+
+    sns.heatmap(
+        numeric_df.corr(),
+        annot=True,
+        cmap="coolwarm",
+        ax=ax5
+    )
+
+    st.pyplot(fig5, use_container_width=True)
+
+# ===================================
+# REPORTS PAGE
+# ===================================
+
+elif selected == "Reports":
+
+    st.title("Employee Reports & Search")
+
+    st.subheader("Dataset Preview")
+
+    st.dataframe(df.head())
+
+    st.markdown("---")
+
+    # ===================================
+    # EMPLOYEE SEARCH
+    # ===================================
+
+    st.subheader("Employee Search")
+
+    employee_id = st.text_input(
+        "Enter Employee ID"
+    )
+
+    if employee_id:
+
+        result = df[
+            df["Employee ID"]
+            .astype(str)
+            .str.contains(
+                employee_id,
+                case=False
+            )
+        ]
+
+        if not result.empty:
+
+            st.success(
+                "Employee Found"
+            )
+
+            st.dataframe(result)
+
+        else:
+
+            st.error(
+                "Employee not found"
+            )
+
+    st.markdown("---")
+
+    # ===================================
+    # BULK PREDICTION
+    # ===================================
+
+    st.subheader(
+        "Bulk Employee Burnout Prediction"
+    )
+
+    uploaded_file = st.file_uploader(
+        "Upload Employee CSV File",
+        type=["csv"]
+    )
+
+    if uploaded_file is not None:
+
+        upload_df = pd.read_csv(
+            uploaded_file
         )
 
-st.write("HR Analytics & Burnout Prediction Dashboard")
-
-# ===================================
-# DASHBOARD METRICS
-# ===================================
-
-st.subheader("Dashboard Metrics")
-
-# Total employees
-total_employees = len(df)
-
-# Average burnout
-avg_burn_rate = round(df["Burn Rate"].mean(), 2)
-
-# Average fatigue
-avg_fatigue = round(
-    df["Mental Fatigue Score"].mean(),
-    2
-)
-
-# High risk employees
-high_risk = len(
-    df[df["Burn Rate"] > 0.6]
-)
-
-# Create metric cards
-col1, col2, col3, col4 = st.columns(4)
-
-col1.metric(
-    "Total Employees",
-    total_employees
-)
-
-col2.metric(
-    "Average Burn Rate",
-    avg_burn_rate
-)
-
-col3.metric(
-    "High Risk Employees",
-    high_risk
-)
-
-col4.metric(
-    "Average Fatigue Score",
-    avg_fatigue
-)
-
-# ===================================
-# CORRELATION HEATMAP
-# ===================================
-
-st.subheader("Burnout Analytics Heatmap")
-
-# Select numeric columns
-numeric_df = df.select_dtypes(include=["float64", "int64"])
-
-# Create heatmap
-fig4, ax4 = plt.subplots(figsize=(8,6))
-
-sns.heatmap(
-    numeric_df.corr(),
-    annot=True,
-    cmap="coolwarm",
-    ax=ax4
-)
-
-st.pyplot(fig4)
-
-# ===================================
-# EMPLOYEE SEARCH
-# ===================================
-
-st.subheader("Employee Search")
-
-employee_id = st.text_input(
-    "Enter Employee ID"
-)
-
-if employee_id:
-
-    result = df[
-        df["Employee ID"].astype(str).str.contains(
-            employee_id,
-            case=False
+        st.dataframe(
+            upload_df.head()
         )
-    ]
 
-    if not result.empty:
+        required_columns = [
+            "Resource Allocation",
+            "Mental Fatigue Score",
+            "Designation"
+        ]
 
-        st.write("Employee Found")
+        if all(
+            col in upload_df.columns
+            for col in required_columns
+        ):
 
-        st.dataframe(result)
+            predictions = model.predict(
+                upload_df[
+                    required_columns
+                ]
+            )
 
-    else:
+            upload_df[
+                "Predicted Burn Rate"
+            ] = predictions
 
-        st.error("Employee not found")
+            def classify_risk(value):
+
+                if value < 0.3:
+                    return "Low Risk"
+
+                elif value < 0.6:
+                    return "Medium Risk"
+
+                else:
+                    return "High Risk"
+
+            upload_df["Risk Level"] = (
+                upload_df[
+                    "Predicted Burn Rate"
+                ].apply(classify_risk)
+            )
+
+            st.subheader(
+                "Prediction Results"
+            )
+
+            st.dataframe(upload_df)
+
+            csv = upload_df.to_csv(
+                index=False
+            )
+
+            st.download_button(
+                label="Download Results",
+                data=csv,
+                file_name="burnout_predictions.csv",
+                mime="text/csv"
+            )
+
+        else:
+
+            st.error("""
+            CSV must contain:
+            - Resource Allocation
+            - Mental Fatigue Score
+            - Designation
+            """)

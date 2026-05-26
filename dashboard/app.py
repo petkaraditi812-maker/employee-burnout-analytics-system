@@ -66,6 +66,20 @@ model = joblib.load(
 )
 
 # ===================================
+# CORPORATE COLOR PALETTE
+# ===================================
+
+CORPORATE_COLORS = [
+    "#1B2A4A",  # Dark navy
+    "#2E4A7A",  # Medium navy
+    "#4A6FA5",  # Steel blue
+    "#6B8CBF",  # Light steel blue
+    "#8FA8CC",  # Soft blue
+    "#B0C4D8",  # Silver blue
+    "#C8D6E5",  # Light gray-blue
+]
+
+# ===================================
 # SIDEBAR
 # ===================================
 
@@ -438,24 +452,50 @@ elif selected == "Analytics":
         )
 
     # -----------------------------------
-    # Bar Chart
+    # Bar Chart — Corporate Color Theme
     # -----------------------------------
 
     with col2:
 
-        fig4 = px.bar(
-    df,
-    x="Company Type",
-    y="Burn Rate",
-    color="Company Type",
-    title="Company Burnout Analysis",
-    text_auto=True
-)
+        # Build a color map dynamically based on
+        # the unique Company Type values in your data
+        company_types = df["Company Type"].unique().tolist()
 
-      
+        corporate_color_map = {
+            company: CORPORATE_COLORS[i % len(CORPORATE_COLORS)]
+            for i, company in enumerate(company_types)
+        }
+
+        fig4 = px.bar(
+            df,
+            x="Company Type",
+            y="Burn Rate",
+            color="Company Type",
+            title="Company Burnout Analysis",
+            text_auto=True,
+            color_discrete_map=corporate_color_map  # ✅ Corporate colors applied
+        )
+
         fig4.update_layout(
             height=550,
-            template="plotly_white"
+            template="plotly_white",
+            plot_bgcolor="#F8FAFC",
+            paper_bgcolor="#F8FAFC",
+            font=dict(color="#1B2A4A"),
+            title_font=dict(
+                size=16,
+                color="#1B2A4A"
+            ),
+            legend=dict(
+                bgcolor="rgba(255,255,255,0.8)",
+                bordercolor="#C8D6E5",
+                borderwidth=1
+            )
+        )
+
+        fig4.update_traces(
+            marker_line_color="#1B2A4A",
+            marker_line_width=1.2
         )
 
         st.plotly_chart(
@@ -476,7 +516,7 @@ elif selected == "Analytics":
     )
 
     fig5, ax5 = plt.subplots(
-        figsize=(4,2)
+        figsize=(4, 2)
     )
 
     sns.heatmap(
